@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Охота за жемчужинами</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Caveat:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Игровое поле"></canvas>
+
+  <div id="start-overlay" class="overlay overlay--start">
+    <div class="start-cover__scrim" aria-hidden="true"></div>
+
+    <div class="start-cover__top">
+      <h1 class="game-title">Охота за жемчужинами</h1>
+      <div class="start-intro">
+        <p>Погрузись в океан и собирай жемчужины,
+          следи за запасом воздуха — лови пузырьки, они продлевают дыхание.</p>
+        <p>Собери <b>10 жемчужин</b> — и отправишься на поиски
+          легендарной <span class="accent">Чёрной жемчужины</span>.</p>
+        <p class="start-keys">
+          <span>WASD / стрелки — движение</span>
+          <span>Пробел — ускорение</span>
+          <span>Esc — пауза</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="start-cover__bottom">
+      <button type="button" id="btn-start" class="btn-primary btn-dive">Погрузиться</button>
+      <label class="start-audio-volume" for="start-master-volume">
+        <span>Звук океана</span>
+        <input type="range" id="start-master-volume" min="0" max="100" value="55" aria-label="Громкость" />
+      </label>
+    </div>
+  </div>
+
+  <div id="stage-overlay" class="overlay overlay--panel" hidden>
+    <p class="panel-title">Ты готов нырнуть глубже?</p>
+    <div class="panel-actions">
+      <button type="button" id="btn-stage-next" class="btn-primary">Перейти дальше</button>
+      <button type="button" id="btn-stage-continue" class="btn-secondary">Продолжить сбор</button>
+    </div>
+  </div>
+
+  <div id="win-overlay" class="overlay overlay--panel overlay--win" hidden>
+    <div id="win-epic" class="win-epic" hidden>
+      <p class="win-epic__line win-epic__line--1">Ты прошёл путь глубины...</p>
+      <p class="win-epic__line win-epic__line--2">Ты нашёл Чёрную жемчужину...</p>
+      <p class="win-epic__line win-epic__line--3">Ты победитель.</p>
+    </div>
+    <div id="win-classic">
+      <p id="win-title" class="panel-title">Отличный результат!</p>
+      <p id="win-line" class="panel-line">Ты собрал: <span id="win-pearls-count">0</span> жемчужин</p>
+    </div>
+    <div class="panel-actions panel-actions--stack">
+      <button type="button" id="btn-win-again" class="btn-primary">Играть снова</button>
+      <button type="button" id="btn-win-menu" class="btn-secondary">В меню</button>
+    </div>
+  </div>
+
+  <div id="next-stage-overlay" class="overlay overlay--panel" hidden>
+    <p class="panel-title">Глубокое погружение скоро...</p>
+    <button type="button" id="btn-next-back" class="btn-primary">В меню</button>
+  </div>
+
+  <div id="shark-overlay" class="overlay overlay--shark" hidden>
+    <div class="shark-panel">
+      <p class="panel-title">Появились акулы!</p>
+      <div class="panel-actions">
+        <button type="button" id="btn-shark-back" class="btn-secondary">Вернуться назад</button>
+        <button type="button" id="btn-shark-hide" class="btn-primary">Спрятаться</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shelter-overlay" class="overlay overlay--panel" hidden>
+    <p class="panel-title">Ты нашёл укрытие...</p>
+    <p class="panel-line">Скоро здесь будет продолжение истории.</p>
+    <div class="panel-actions">
+      <button type="button" id="btn-shelter-continue" class="btn-primary">Продолжить</button>
+    </div>
+  </div>
+
+  <div id="cave-choice-overlay" class="overlay overlay--panel" hidden>
+    <p class="panel-title">Ты выбрался из пещеры...</p>
+    <p class="panel-line">Перед тобой открывается океан...</p>
+    <p class="panel-line">Что ты сделаешь дальше?</p>
+    <div class="panel-actions panel-actions--stack">
+      <button type="button" id="btn-cave-choice-pearls" class="btn-secondary">Собрать ещё 15 жемчужин</button>
+      <button type="button" id="btn-cave-choice-ship" class="btn-primary">Найти затонувший корабль</button>
+    </div>
+  </div>
+
+  <div id="cave-chase-lose-overlay" class="overlay overlay--panel overlay--cave-lose" hidden>
+    <p class="panel-title cave-lose-line">Ты не успел спрятаться...</p>
+    <p class="panel-line cave-lose-line">Акулы оказались быстрее...</p>
+    <p class="panel-line cave-lose-line cave-lose-line--pearl">Чёрная жемчужина всё ещё ждёт тебя в глубине...</p>
+    <div class="panel-actions panel-actions--stack">
+      <button type="button" id="btn-cave-try" class="btn-primary">Попробовать ещё</button>
+      <button type="button" id="btn-cave-end" class="btn-secondary">Закончить</button>
+    </div>
+  </div>
+
+  <div id="lose-overlay" class="overlay overlay--lose" hidden>
+    <p class="lose-line lose-line--title">Воздух закончился...</p>
+    <p class="lose-line">Ты собрал: <span id="lose-pearls-count">0</span> жемчужин</p>
+    <p class="lose-line lose-line--best">Лучший результат: <span id="lose-best-count">0</span></p>
+    <button type="button" id="btn-lose-retry" class="btn-primary">Попробовать ещё</button>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js" defer></script>
+</body>
+</html>
